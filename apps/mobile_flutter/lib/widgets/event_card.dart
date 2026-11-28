@@ -155,22 +155,38 @@ class EventCard extends StatelessWidget {
                 fit: StackFit.expand,
                 children: [
                   EventCover(image: image, category: category),
-                  Padding(
-                    padding: const EdgeInsets.all(10),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        if (categoryName.isNotEmpty)
-                          Flexible(
-                            child: badge(categoryName, BiletFlowColors.brand),
-                          ),
-                        const Spacer(),
-                        if (priceLabel?.isNotEmpty == true)
-                          Flexible(
-                            child: badge(priceLabel!, BiletFlowColors.ink900),
-                          ),
-                      ],
-                    ),
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final hasCategory = categoryName.isNotEmpty;
+                      final hasPrice = priceLabel?.isNotEmpty == true;
+                      final availableWidth = (constraints.maxWidth - 20)
+                          .clamp(0.0, double.infinity).toDouble();
+                      final badgeWidth = hasCategory && hasPrice
+                          ? (availableWidth - 8).clamp(0.0, double.infinity).toDouble() / 2
+                          : availableWidth;
+                      return Stack(
+                        children: [
+                          if (hasCategory)
+                            Positioned(
+                              top: 10,
+                              left: 10,
+                              child: ConstrainedBox(
+                                constraints: BoxConstraints(maxWidth: badgeWidth),
+                                child: badge(categoryName, BiletFlowColors.brand),
+                              ),
+                            ),
+                          if (hasPrice)
+                            Positioned(
+                              top: 10,
+                              right: 10,
+                              child: ConstrainedBox(
+                                constraints: BoxConstraints(maxWidth: badgeWidth),
+                                child: badge(priceLabel!, BiletFlowColors.ink900),
+                              ),
+                            ),
+                        ],
+                      );
+                    },
                   ),
                 ],
               ),
