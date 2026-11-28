@@ -140,21 +140,19 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
     final ticketStatus = '${ticket['status'] ?? ''}';
     return ListTile(
                     title: Text(l10n.ticketTypeName('${ticket['ticketTypeName'] ?? ''}')),
-                    subtitle: Text(
-                      [
-                        '${ticket['attendeeName'] ?? ''}',
-                        ticketSeat(ticket),
-                      ].where((part) => part.isNotEmpty).join(' · '),
-                    ),
-                    trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
+                    subtitle: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        StatusBadge.ticket(
-                          ticketStatus,
-                          l10n.ticketStatus(ticketStatus),
-                        ),
-                        if (orderId is String && orderId.isNotEmpty)
-                          IconButton(
+                        Text([
+                          '${ticket['attendeeName'] ?? ''}',
+                          ticketSeat(ticket),
+                        ].where((part) => part.isNotEmpty).join(' · ')),
+                        const SizedBox(height: 4),
+                        StatusBadge.ticket(ticketStatus, l10n.ticketStatus(ticketStatus)),
+                      ],
+                    ),
+                    trailing: orderId is String && orderId.isNotEmpty
+                        ? IconButton(
                             tooltip: l10n.order,
                             icon: const Icon(Icons.receipt_long_outlined),
                             onPressed: () async {
@@ -170,10 +168,7 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
                               if (mounted) await _load();
                             },
                           )
-                        else
-                          const Icon(Icons.chevron_right),
-                      ],
-                    ),
+                        : const Icon(Icons.chevron_right),
                     onTap: id.isEmpty
                         ? null
                         : () async {

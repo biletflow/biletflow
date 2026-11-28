@@ -527,27 +527,27 @@ class _EventScreenState extends State<EventScreen> {
                       onTap: editable && !changing
                           ? () => editTicket(type)
                           : null,
-                      subtitle: type['sold'] is int && type['available'] is int
-                          ? Text(
+                      subtitle: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (type['sold'] is int && type['available'] is int)
+                            Text(
                               '${l10n.ticketInventory(type['sold'] as int, type['available'] as int)}'
                               '${type['isHidden'] == true ? ' · ${l10n.hidden}' : ''}',
-                            )
-                          : null,
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
+                            ),
                           if (type['priceKzt'] is int)
                             Text(l10n.money(type['priceKzt'] as int)),
-                          if (editable && type['id'] is String)
-                            IconButton(
+                        ],
+                      ),
+                      trailing: editable && type['id'] is String
+                          ? IconButton(
                               tooltip: l10n.deleteTicketType,
                               onPressed: changing
                                   ? null
                                   : () => deleteTicket(type['id'] as String),
                               icon: const Icon(Icons.delete_outline),
-                            ),
-                        ],
-                      ),
+                            )
+                          : null,
                     ),
                   ),
             ],

@@ -42,7 +42,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
       _error = null;
     });
     try {
-      final data = await widget.api.get('/api/events/${widget.slug}');
+      final data = await widget.api.get('/api/events/${Uri.encodeComponent(widget.slug)}');
       final event = data['event'];
       if (event is! Map) {
         throw const ApiException(500, 'INVALID_EVENT_RESPONSE');
@@ -100,7 +100,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
     final organizer = event?['organizer'];
     final ticketTypes = event?['ticketTypes'];
     final title = '${event?['title'] ?? l10n.eventDetails}';
-    final category = event?['category'] as String?;
+    final category = event?['category']?.toString();
     final registrationOpen =
         event?['status'] == 'PUBLISHED' &&
         _withinWindow(
@@ -235,11 +235,17 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                         event?['paidSalesActive'] != true;
                     final disabled = available <= 0 || !inWindow || paidBlocked;
                     return Card(
-                      child: ListTile(
-                        title: Text(
-                          l10n.ticketTypeName('${type['name'] ?? ''}'),
-                        ),
-                        subtitle: Text(
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text(
+                              l10n.ticketTypeName('${type['name'] ?? ''}'),
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
                           [
                             priceLabel,
                             if (paidBlocked)
@@ -252,10 +258,10 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                               l10n.soldOut,
                           ].where((part) => part.isNotEmpty).join(' · '),
                         ),
-                        trailing: disabled
-                            ? null
-                            : assigned
-                            ? OutlinedButton(
+                            if (!disabled) ...[
+                              const SizedBox(height: 12),
+                              if (assigned)
+                                OutlinedButton(
                                 onPressed: () async {
                                   final link = _campaign.text.trim();
                                   final token = campaignTokenFrom(link);
@@ -266,7 +272,10 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                                 },
                                 child: Text(seatLabel(context, 'Choose seats', 'Выбрать места', 'Орын таңдау')),
                               )
-                            : QuantityStepper(
+                              else
+                                Align(
+                                  alignment: Alignment.centerRight,
+                                  child: QuantityStepper(
                                 value: qty,
                                 max: maxPerOrder < available
                                     ? maxPerOrder
@@ -278,6 +287,10 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                                   available,
                                 ),
                               ),
+                                ),
+                            ],
+                          ],
+                        ),
                       ),
                     );
                   }),

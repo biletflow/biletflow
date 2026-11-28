@@ -64,9 +64,21 @@ class _EventUtilitiesState extends State<EventUtilities> {
       if (location.isNotEmpty)
         OutlinedButton.icon(
           onPressed: () async {
-            final opened = await launchUrl(url, mode: LaunchMode.externalApplication);
-            if (!opened && context.mounted) {
+            try {
+              if (await launchUrl(url, mode: LaunchMode.externalApplication)) {
+                return;
+              }
+            } catch (_) {
+              // Use the share sheet if no external activity can open the URL.
+            }
+            if (!context.mounted) return;
+            try {
               await Share.share(url.toString(), sharePositionOrigin: shareOrigin);
+            } catch (_) {
+              if (!context.mounted) return;
+              ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                content: Text(label('Could not open maps', 'Не удалось открыть карту', 'Картаны ашу мүмкін болмады')),
+              ));
             }
           },
           icon: const Icon(Icons.map_outlined),
