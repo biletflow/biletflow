@@ -52,9 +52,13 @@ class ApiClient {
     ).timeout(const Duration(seconds: 20));
     Map<String, dynamic> data;
     try {
-      final value = jsonDecode(response.body);
-      data = value is Map<String, dynamic> ? value : {};
+      final value = jsonDecode(utf8.decode(response.bodyBytes));
+      if (value is! Map<String, dynamic>) throw const FormatException('Expected JSON object');
+      data = value;
     } on FormatException {
+      if (response.statusCode >= 200 && response.statusCode < 300) {
+        throw ApiException(response.statusCode, 'REQUEST_FAILED');
+      }
       data = {};
     }
     if (response.statusCode < 200 || response.statusCode >= 300) {

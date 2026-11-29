@@ -91,6 +91,7 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
       appBar: AppBar(
         backgroundColor: Colors.black,
         foregroundColor: Colors.white,
+        titleTextStyle: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w700),
         title: Text(l10n.showAtDoor),
       ),
       body: SafeArea(child: ListView(

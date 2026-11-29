@@ -26,6 +26,8 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>BiletFlow connects to the local demo server when configured for testing.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>BiletFlow uses the camera to scan ticket QR codes at events.</string>
 	<key>UIApplicationSceneManifest</key>

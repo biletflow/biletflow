@@ -38,6 +38,12 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           SnackBar(content: Text(AppLocalizations.of(context).apiError(error.code))),
         );
         return;
+      } catch (_) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context).apiError('REQUEST_FAILED'))),
+        );
+        return;
       }
     }
     if (!mounted) return;

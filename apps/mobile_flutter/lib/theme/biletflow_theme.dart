@@ -100,14 +100,14 @@ ThemeData biletFlowTheme() {
       style: FilledButton.styleFrom(
         backgroundColor: BiletFlowColors.brand,
         foregroundColor: Colors.white,
-        minimumSize: const Size.fromHeight(48),
+        minimumSize: const Size(64, 48),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         foregroundColor: BiletFlowColors.brand,
-        minimumSize: const Size.fromHeight(48),
+        minimumSize: const Size(64, 48),
         side: const BorderSide(color: BiletFlowColors.ink300),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),

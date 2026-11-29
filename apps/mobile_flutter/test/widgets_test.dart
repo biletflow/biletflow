@@ -1,3 +1,4 @@
+import 'package:biletflow_mobile/theme/biletflow_theme.dart';
 import 'package:biletflow_mobile/l10n/app_localizations.dart';
 import 'package:biletflow_mobile/widgets/empty_state.dart';
 import 'package:biletflow_mobile/widgets/event_card.dart';
@@ -26,6 +27,20 @@ void main() {
     expect(find.textContaining('Almaty'), findsOneWidget);
     await tester.tap(find.byType(EventCard));
     expect(tapped, isTrue);
+  });
+
+  testWidgets('themed buttons fit beside text on a narrow screen', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      theme: biletFlowTheme(),
+      home: Scaffold(body: Center(child: SizedBox(width: 280, child: Row(
+        children: [
+          const Expanded(child: Text('Ticket type')),
+          OutlinedButton(onPressed: () {}, child: const Text('Choose')),
+        ],
+      )))),
+    ));
+    expect(tester.takeException(), isNull);
+    expect(tester.getSize(find.text('Ticket type')).width, greaterThan(100));
   });
 
   testWidgets('QuantityStepper respects max and min', (tester) async {
