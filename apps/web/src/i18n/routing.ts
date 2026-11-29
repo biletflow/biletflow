@@ -1,9 +1,10 @@
 import { defineRouting } from "next-intl/routing";
 
 export const routing = defineRouting({
-  // SRS 7: Kazakh and Russian are the primary customer-facing locales, English additional.
+  // Start in English for the public academic demo; all three locales remain available.
   locales: ["ru", "kk", "en"],
-  defaultLocale: "ru",
+  defaultLocale: "en",
+  localeDetection: false,
 });
 
 export type Locale = (typeof routing.locales)[number];
