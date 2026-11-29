@@ -92,8 +92,10 @@ class _OrganizerSeatingState extends State<OrganizerSeating> {
   @override
   Widget build(BuildContext context) {
     final assigned = widget.event['seatingMode'] == 'ASSIGNED';
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      const SizedBox(height: 12),
       Text(assigned ? seatText(context, 'Assigned seating', 'Места по номерам', 'Нөмірленген орындар') : seatText(context, 'General admission', 'Свободная рассадка', 'Еркін орындар')),
+      const SizedBox(height: 8),
       if (widget.editable) OutlinedButton(onPressed: busy ? null : configure, child: Text(seatText(context, 'Seating settings', 'Настройки рассадки', 'Отыру параметрлері'))),
       if (assigned && widget.event['venueId'] != null)
         OutlinedButton(onPressed: busy ? null : () => Navigator.push(context, MaterialPageRoute(builder: (_) => OrganizerSeatMap(api: widget.api, path: path, editable: widget.editable))), child: Text(seatText(context, 'Seat map', 'Карта мест', 'Орындар картасы'))),

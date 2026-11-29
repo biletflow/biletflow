@@ -386,6 +386,7 @@ class _EventScreenState extends State<EventScreen> {
               Text('${event['description'] ?? ''}'),
               const SizedBox(height: 12),
               Wrap(
+                alignment: WrapAlignment.center,
                 spacing: 8,
                 runSpacing: 8,
                 children: [
