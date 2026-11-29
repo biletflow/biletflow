@@ -11,7 +11,7 @@ const nextConfig: NextConfig = {
   // dev start; the repo keeps its agent instructions at the root.
   agentRules: false,
   // Required by infra/Dockerfile.web.
-  output: "standalone",
+  output: process.env.VERCEL ? undefined : "standalone",
   // Workspace packages ship TypeScript source, so Next must compile them.
   transpilePackages: ["@biletflow/shared", "@biletflow/db"],
   // The Dockerfile copies from the repo root, not apps/web.
