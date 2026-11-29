@@ -239,7 +239,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         ),
       );
     } on ApiException catch (error) {
-      if (mounted) setState(() => _error = error.code);
+      if (mounted) {
+        final taken = error.code == 'SOLD_OUT' && widget.lines.any((line) => line.seatIds.isNotEmpty);
+        setState(() => _error = taken ? 'SEAT_TAKEN' : error.code);
+      }
     } catch (_) {
       if (mounted) setState(() => _error = 'REQUEST_FAILED');
     } finally {
@@ -326,7 +329,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             Padding(
               padding: const EdgeInsets.only(top: 12),
               child: Text(
-                l10n.apiError(_error!),
+                _error == 'SEAT_TAKEN' ? l10n.seatTaken : l10n.apiError(_error!),
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
             ),

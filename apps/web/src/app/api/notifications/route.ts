@@ -19,6 +19,7 @@ export async function GET(request: Request) {
         type: true,
         subject: true,
         body: true,
+        payload: true,
         readAt: true,
         sentAt: true,
         createdAt: true,

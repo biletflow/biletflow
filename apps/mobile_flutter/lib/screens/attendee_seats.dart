@@ -59,8 +59,12 @@ class _AttendeeSeatsState extends State<AttendeeSeats> {
           if (snapshot.hasError) return ErrorState(message: seatLabel(context, 'Could not load seats', 'Не удалось загрузить места', 'Орындар жүктелмеді'), onRetry: refresh, retryLabel: l10n.refresh);
           final sections = snapshot.data ?? [];
           if (sections.isEmpty) return Center(child: Text(seatLabel(context, 'No seats available', 'Нет свободных мест', 'Бос орындар жоқ')));
-          return ListView(padding: const EdgeInsets.all(16), children: [
-            Text(seatLabel(context, 'Select up to ${widget.limit} seats. * Accessible seat.', 'Выберите до ${widget.limit} мест. * Доступное место.', '${widget.limit} орынға дейін таңдаңыз. * Бейімделген орын.')),
+          return ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 88), children: [
+            Text('${l10n.money(widget.priceKzt)} · ${seatLabel(context, 'each', 'за место', 'әр орын')}'),
+            const SizedBox(height: 8),
+            Text(seatLabel(context, 'Available, held, sold, unavailable. * Accessible seat.', 'Свободно, бронь, продано, недоступно. * Доступное место.', 'Бос, брон, сатылған, қолжетімсіз. * Бейімделген орын.')),
+            const SizedBox(height: 8),
+            Text(seatLabel(context, 'Select up to ${widget.limit} seats.', 'Выберите до ${widget.limit} мест.', '${widget.limit} орынға дейін таңдаңыз.')),
             const SizedBox(height: 12),
             for (final section in sections) Card(child: Padding(padding: const EdgeInsets.all(12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('${section['name']}', style: Theme.of(context).textTheme.titleMedium),
