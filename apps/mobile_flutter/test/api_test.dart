@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -33,6 +35,21 @@ void main() {
     );
     addTearDown(client.close);
     await client.get('/api/events?tag=music&tag=sport', query: {'q': 'A & B'});
+  });
+
+  test('API preserves UTF-8 event names without a charset header', () async {
+    final client = ApiClient('https://example.test', client: MockClient((request) async =>
+      http.Response.bytes(utf8.encode('{"title":"Қазақша / Русский"}'), 200,
+        headers: {'content-type': 'application/json'})));
+    addTearDown(client.close);
+    expect((await client.get('/api/events'))['title'], 'Қазақша / Русский');
+  });
+
+  test('API rejects a successful HTML response', () async {
+    final client = ApiClient('https://example.test', client: MockClient((request) async =>
+      http.Response('<html>Proxy page</html>', 200)));
+    addTearDown(client.close);
+    await expectLater(client.get('/api/events'), throwsA(isA<ApiException>()));
   });
 
   test('API rejects external paths', () async {
