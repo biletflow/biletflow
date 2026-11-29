@@ -328,6 +328,9 @@ class AppLocalizations {
       'showAtDoor': 'Show at the door',
       'shareEvent': 'Share event',
       'noOrders': 'No orders yet',
+      'notifications': 'Notifications',
+      'noNotifications': 'No notifications',
+      'seatTaken': 'Those seats were just taken. Choose again.',
       'registrationUnavailable': 'Registration is closed.',
       'paidSalesUnavailable':
           'Paid sales are currently unavailable for this event.',
@@ -589,6 +592,9 @@ class AppLocalizations {
       'showAtDoor': 'Показать на входе',
       'shareEvent': 'Поделиться событием',
       'noOrders': 'Заказов пока нет',
+      'notifications': 'Уведомления',
+      'noNotifications': 'Нет уведомлений',
+      'seatTaken': 'Эти места только что заняли. Выберите другие.',
       'registrationUnavailable': 'Регистрация закрыта.',
       'paidSalesUnavailable':
           'Платные продажи для этого мероприятия сейчас недоступны.',
@@ -847,6 +853,9 @@ class AppLocalizations {
       'showAtDoor': 'Кіреберісте көрсету',
       'shareEvent': 'Іс-шарамен бөлісу',
       'noOrders': 'Әзірге тапсырыс жоқ',
+      'notifications': 'Хабарламалар',
+      'noNotifications': 'Хабарлама жоқ',
+      'seatTaken': 'Бұл орындар жаңа ғана алынды. Басқасын таңдаңыз.',
       'registrationUnavailable': 'Тіркелу жабық.',
       'paidSalesUnavailable': 'Бұл іс-шараға ақылы билеттер қазір сатылмайды.',
       'paid': 'Расталды',
@@ -1010,6 +1019,9 @@ class AppLocalizations {
   String get showAtDoor => _t('showAtDoor');
   String get shareEvent => _t('shareEvent');
   String get noOrders => _t('noOrders');
+  String get notifications => _t('notifications');
+  String get noNotifications => _t('noNotifications');
+  String get seatTaken => _t('seatTaken');
   String get registrationUnavailable => _t('registrationUnavailable');
   String get paidSalesUnavailable => _t('paidSalesUnavailable');
   String get testRefund => _t('simRefund');

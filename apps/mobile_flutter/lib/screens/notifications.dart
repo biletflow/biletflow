@@ -1,6 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/api.dart';
+import '../l10n/app_localizations.dart';
+import '../widgets/empty_state.dart';
+import 'order_status.dart';
+import 'support.dart';
 
 class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key, required this.api});
@@ -13,62 +17,108 @@ class NotificationsScreen extends StatefulWidget {
 class _NotificationsScreenState extends State<NotificationsScreen> {
   late Future<List<Map<String, dynamic>>> notifications = load();
 
-  String label(String en, String ru, String kk) {
-    return switch (Localizations.localeOf(context).languageCode) {
-      'ru' => ru,
-      'kk' => kk,
-      _ => en,
-    };
-  }
-
   Future<List<Map<String, dynamic>>> load() async {
     final data = await widget.api.get('/api/notifications');
-    return (data['notifications'] as List? ?? []).whereType<Map<String, dynamic>>().toList();
+    return (data['notifications'] as List? ?? const [])
+        .whereType<Map>()
+        .map((row) => Map<String, dynamic>.from(row))
+        .toList();
   }
 
-  Future<void> markRead(String id) async {
-    try {
-      await widget.api.post('/api/notifications/${Uri.encodeComponent(id)}/read', {});
-      if (mounted) setState(() => notifications = load());
-    } catch (_) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(label('Could not mark notification as read', 'Не удалось отметить уведомление прочитанным', 'Хабарламаны оқылған деп белгілеу мүмкін болмады'))));
+  void refresh() => setState(() => notifications = load());
+
+  Future<void> open(Map<String, dynamic> row) async {
+    final id = '${row['id'] ?? ''}';
+    if (row['readAt'] == null && id.isNotEmpty) {
+      try {
+        await widget.api.post('/api/notifications/${Uri.encodeComponent(id)}/read', {});
+      } on ApiException catch (error) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context).apiError(error.code))),
+        );
+        return;
       }
     }
+    if (!mounted) return;
+    final payload = row['payload'];
+    final data = payload is Map ? Map<String, dynamic>.from(payload) : const <String, dynamic>{};
+    final caseId = data['caseId'];
+    final orderId = data['orderId'];
+    if (caseId is String && caseId.isNotEmpty) {
+      await Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => SupportThread(api: widget.api, id: caseId)),
+      );
+    } else if (orderId is String && orderId.isNotEmpty) {
+      await Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => OrderStatusScreen(api: widget.api, orderId: orderId)),
+      );
+    }
+    if (mounted) refresh();
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: Text(label('Notifications', 'Уведомления', 'Хабарламалар')),
-      actions: [IconButton(onPressed: () => setState(() => notifications = load()), icon: const Icon(Icons.refresh))],
-    ),
-    body: FutureBuilder<List<Map<String, dynamic>>>(
-      future: notifications,
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
-        if (snapshot.hasError) return Center(child: Text(label('Could not load notifications', 'Не удалось загрузить уведомления', 'Хабарламаларды жүктеу мүмкін болмады')));
-        final rows = snapshot.data ?? const [];
-        if (rows.isEmpty) return Center(child: Text(label('No notifications', 'Нет уведомлений', 'Хабарлама жоқ')));
-        return ListView.separated(
-          padding: const EdgeInsets.all(16),
-          itemCount: rows.length,
-          separatorBuilder: (_, __) => const SizedBox(height: 8),
-          itemBuilder: (context, index) {
-            final row = rows[index];
-            final read = row['readAt'] != null;
-            return Card(
-              child: ListTile(
-                leading: Icon(read ? Icons.notifications_none : Icons.notifications_active),
-                title: Text('${row['subject'] ?? ''}'),
-                subtitle: Text([ '${row['body'] ?? ''}', if (DateTime.tryParse('${row['createdAt']}') case final date?) '${MaterialLocalizations.of(context).formatMediumDate(date.toLocal())} ${MaterialLocalizations.of(context).formatTimeOfDay(TimeOfDay.fromDateTime(date.toLocal()))}', ].join('\n')),
-                isThreeLine: true,
-                onTap: read ? null : () => markRead('${row['id']}'),
-              ),
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l10n.notifications),
+        actions: [
+          IconButton(
+            tooltip: l10n.refresh,
+            onPressed: refresh,
+            icon: const Icon(Icons.refresh),
+          ),
+        ],
+      ),
+      body: FutureBuilder<List<Map<String, dynamic>>>(
+        future: notifications,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const LoadingState();
+          }
+          if (snapshot.hasError) {
+            final error = snapshot.error;
+            return ErrorState(
+              message: l10n.apiError(error is ApiException ? error.code : ''),
+              onRetry: refresh,
+              retryLabel: l10n.refresh,
             );
-          },
-        );
-      },
-    ),
-  );
+          }
+          final rows = snapshot.data ?? const <Map<String, dynamic>>[];
+          if (rows.isEmpty) {
+            return EmptyState(icon: Icons.notifications_none, title: l10n.noNotifications);
+          }
+          return ListView.separated(
+            padding: const EdgeInsets.all(16),
+            itemCount: rows.length,
+            separatorBuilder: (_, __) => const SizedBox(height: 8),
+            itemBuilder: (context, index) {
+              final row = rows[index];
+              final read = row['readAt'] != null;
+              final created = DateTime.tryParse('${row['createdAt']}');
+              final when = created == null
+                  ? ''
+                  : '${MaterialLocalizations.of(context).formatMediumDate(created.toLocal())} '
+                      '${MaterialLocalizations.of(context).formatTimeOfDay(TimeOfDay.fromDateTime(created.toLocal()))}';
+              return Card(
+                child: ListTile(
+                  leading: Icon(read ? Icons.notifications_none : Icons.notifications_active),
+                  title: Text(
+                    '${row['subject'] ?? ''}',
+                    style: read ? null : const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: Text(['${row['body'] ?? ''}', if (when.isNotEmpty) when].join('\n')),
+                  isThreeLine: true,
+                  onTap: () => open(row),
+                ),
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
 }

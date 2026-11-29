@@ -91,11 +91,7 @@ class _HomeScreenState extends State<HomeScreen> {
               () => SupportScreen(api: api),
             ),
             action(
-              switch (Localizations.localeOf(context).languageCode) {
-                'ru' => 'Уведомления',
-                'kk' => 'Хабарламалар',
-                _ => 'Notifications',
-              },
+              l10n.notifications,
               Icons.notifications_none,
               () => NotificationsScreen(api: api),
             ),
